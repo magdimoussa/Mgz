@@ -1,0 +1,98 @@
+name: Daily briefing
+
+on:
+  # GitHub cron runs in UTC. Cairo is UTC+2 in winter and UTC+3 in summer (daylight saving),
+  # so the workflow is scheduled at both 05:00 and 06:00 UTC and the "gate" step below lets
+  # only the one that lands at 08:00 Cairo time through.
+  schedule:
+    - cron: "0 5 * * *"
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print the briefing in the log instead of sending it"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-briefing
+  cancel-in-progress: false
+
+jobs:
+  briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TIMEZONE: Africa/Cairo
+      SEND_HOUR: "8"
+    steps:
+      - name: Gate on local send time
+        id: gate
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ -z "$SCHEDULE" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          offset = datetime.now(ZoneInfo(os.environ["TIMEZONE"])).utcoffset().total_seconds() / 3600
+          wanted_utc_hour = (int(os.environ["SEND_HOUR"]) - int(offset)) % 24
+          cron_hour = int(os.environ["SCHEDULE"].split()[1])
+          print(f"run={'true' if cron_hour == wanted_utc_hour else 'false'}")
+          PY
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Build and send briefing
+        if: steps.gate.outputs.run == 'true'
+        env:
+          OWNER_NAME: ${{ vars.OWNER_NAME }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_CALENDAR_IDS: ${{ vars.GOOGLE_CALENDAR_IDS }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MS_REFRESH_TOKEN: ${{ secrets.MS_REFRESH_TOKEN }}
+          MS_REFRESH_TOKEN_OUT: ${{ runner.temp }}/ms_refresh_token
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_CONTENT_SID: ${{ secrets.TWILIO_CONTENT_SID }}
+          WHATSAPP_TO: ${{ secrets.WHATSAPP_TO }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python -m assistant.main --dry-run
+          else
+            python -m assistant.main
+          fi
+
+      # Optional: keeps the Outlook login alive by saving Microsoft's new refresh token
+      # back into the MS_REFRESH_TOKEN secret. Needs a SECRETS_ADMIN_TOKEN secret
+      # (a fine-grained GitHub token for this repo with "Secrets: read and write").
+      - name: Rotate Microsoft refresh token
+        if: always() && steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_ADMIN_TOKEN }}
+          TOKEN_FILE: ${{ runner.temp }}/ms_refresh_token
+        run: |
+          if [ -s "$TOKEN_FILE" ] && [ -n "$GH_TOKEN" ]; then
+            gh secret set MS_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$TOKEN_FILE"
+            echo "Rotated MS_REFRESH_TOKEN."
+          fi
+          rm -f "$TOKEN_FILE"

@@ -1,0 +1,8 @@
+anthropic==2.16.0
+google-api-python-client==2.202.0
+google-auth==2.63.2
+google-auth-oauthlib==1.5.0
+msal==1.39.0
+requests==2.34.2
+twilio==9.14.0
+tzdata==2026.6
