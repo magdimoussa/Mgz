@@ -24,7 +24,7 @@ SMOKETEST = OUTPUT / "smoketest-2026-12-04"
 # Which file marks which pass as reached. Order matters.
 PASSES = [
     ("setup", "Set up", []),
-    ("parse", "Parse", ["01-brief.json"]),
+    ("parse", "Parse", ["01-brief.json", "00-blocked.md"]),
     ("insight", "Insight", ["02-insights.md"]),
     ("generate", "Generate", ["03-candidates-A.md", "03-candidates-B.md", "03-candidates-C.md", "03-candidates.md"]),
     ("critique", "Critique", ["04-scorecard.md"]),
