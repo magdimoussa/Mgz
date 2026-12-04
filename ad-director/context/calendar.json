@@ -1,0 +1,65 @@
+{
+  "_note": "Loaded by parse and critic. Hijri dates are astronomical calculations; actual observance is set by moon sighting and can shift by a day. Run scripts/calendar.py for live dates and lead-time warnings rather than trusting a stale table.",
+  "_lead_times": {
+    "ramadan": "Creative is commissioned 3-5 months ahead. A Ramadan brief arriving inside 8 weeks is a different, smaller brief - say so.",
+    "national_day": "6-8 weeks",
+    "reactive": "0-72 hours",
+    "standard_campaign": "6-10 weeks"
+  },
+  "hijri_moments": {
+    "ramadan": {
+      "weight": "critical",
+      "why": "The region's Super Bowl stretched over 30 days. Peak TV viewing, peak spend, peak clutter. Episodic drama dominates.",
+      "creative_implication": "Serial formats, recurring characters, generosity and family themes. Distinctiveness matters more here than at any other point in the year because everyone is shouting the same sentiment.",
+      "cliche_risk": "extreme - see cliche-banlist.md MENA section",
+      "dates": {
+        "1448": "2027-02-08", "1449": "2028-01-28", "1450": "2029-01-16",
+        "1451": "2030-01-05", "1452": "2030-12-26"
+      }
+    },
+    "eid_al_fitr": {
+      "weight": "high",
+      "why": "Immediate post-Ramadan release. Gifting, clothes, travel, children.",
+      "creative_implication": "Celebration, reward, the break in tension. Tonally the opposite of Ramadan's restraint.",
+      "dates": {
+        "1448": "2027-03-09", "1449": "2028-02-26", "1450": "2029-02-14",
+        "1451": "2030-02-04", "1452": "2031-01-24"
+      }
+    },
+    "eid_al_adha": {
+      "weight": "high",
+      "why": "Sacrifice, family, livestock, travel.",
+      "creative_implication": "More solemn and traditional than Fitr. Do not reuse Fitr tone.",
+      "dates": {
+        "1448": "2027-05-16", "1449": "2028-05-05", "1450": "2029-04-24",
+        "1451": "2030-04-13", "1452": "2031-04-02"
+      }
+    }
+  },
+  "fixed_moments": [
+    { "name": "Egyptian Mother's Day", "date": "03-21", "markets": ["EG"], "weight": "high",
+      "why": "Culturally far larger than the Western equivalent", "cliche_risk": "extreme" },
+    { "name": "Saudi Founding Day", "date": "02-22", "markets": ["SA"], "weight": "high",
+      "why": "Brand participation effectively mandatory in KSA", "cliche_risk": "high" },
+    { "name": "Saudi National Day", "date": "09-23", "markets": ["SA"], "weight": "critical",
+      "why": "The single most crowded brand moment in the Saudi calendar", "cliche_risk": "extreme" },
+    { "name": "UAE National Day", "date": "12-02", "markets": ["AE"], "weight": "high" },
+    { "name": "Back to school", "date": "09-01", "markets": ["EG","SA","AE"], "weight": "high",
+      "why": "Retail, telco, FMCG, fintech. Parent anxiety and cost." },
+    { "name": "White Friday", "date": "11-28", "markets": ["EG","SA","AE"], "weight": "high",
+      "why": "Regional Black Friday. Pure performance, price-led." },
+    { "name": "Egypt 25 January", "date": "01-25", "markets": ["EG"], "weight": "sensitive",
+      "why": "Politically sensitive. Brand participation is a judgement call - often the right answer is silence." },
+    { "name": "Egypt 23 July", "date": "07-23", "markets": ["EG"], "weight": "sensitive" },
+    { "name": "Egypt 6 October", "date": "10-06", "markets": ["EG"], "weight": "sensitive" },
+    { "name": "Summer / North Coast migration", "date": "06-15", "markets": ["EG"], "weight": "medium",
+      "why": "Reshapes media consumption and retail behaviour in Egypt for ~10 weeks" }
+  ],
+  "recurring_sport": [
+    { "name": "AFCON", "cadence": "biennial, Jan-Feb", "markets": ["EG"], "weight": "critical",
+      "why": "Among the most reliable attention events in Egypt" },
+    { "name": "FIFA World Cup", "cadence": "quadrennial", "markets": ["ALL"], "weight": "critical" },
+    { "name": "Cairo derby (Ahly v Zamalek)", "cadence": "several per season", "markets": ["EG"], "weight": "high",
+      "why": "Reactive opportunity; requires pre-approved creative and standing sign-off" }
+  ]
+}

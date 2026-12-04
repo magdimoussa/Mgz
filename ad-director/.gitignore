@@ -1,0 +1,13 @@
+# Client work stays out of git by default — it contains client confidential material.
+# The smoke test is kept deliberately: it documents what the first full run found.
+output/*
+!output/smoketest-2026-12-04/
+
+__pycache__/
+*.pyc
+.DS_Store
+.env
+
+runs/
+briefs/*-20*.md
+.venv/

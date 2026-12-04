@@ -1,0 +1,5 @@
+hijridate>=2.3.0
+# web app (app/)
+fastapi>=0.110
+uvicorn>=0.29
+claude-agent-sdk>=0.2.172

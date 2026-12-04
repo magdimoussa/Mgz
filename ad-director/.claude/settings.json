@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//home/claude/ad-director/**)",
+      "Write(//home/claude/ad-director/output/**)",
+      "Write(//home/claude/ad-director/brand-memory/**)",
+      "Write(//home/claude/ad-director/briefs/**)",
+      "Bash(python3 scripts/calendar.py:*)",
+      "Bash(mkdir -p output/*)",
+      "WebSearch",
+      "WebFetch"
+    ]
+  }
+}
