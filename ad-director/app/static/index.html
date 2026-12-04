@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Director</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="/static/vendor/marked.min.js"></script>
+<script src="/static/vendor/purify.min.js"></script>
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#17171a; --muted:#6b6a66; --line:#e4e0d6;
+  --accent:#c2410c; --accent-ink:#fff; --soft:#fbeee6;
+  --ok:#15803d; --ok-soft:#e7f5ec; --warn:#b45309; --warn-soft:#fdf3e1; --bad:#b91c1c; --bad-soft:#fde8e8;
+  --info:#1d4ed8; --info-soft:#e8eefc;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace; --r:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121214; --panel:#1b1b1f; --ink:#ecebe8; --muted:#9b9a95; --line:#2c2c31;
+  --accent:#fb923c; --accent-ink:#1a0f06; --soft:#2a1d14;
+  --ok:#4ade80; --ok-soft:#14261b; --warn:#fbbf24; --warn-soft:#2a2112; --bad:#f87171; --bad-soft:#2c1616;
+  --info:#93b4fd; --info-soft:#172036;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel)}
+.brand{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:-.01em;padding:0 8px 2px}
+.brand small{display:block;font:12px var(--sans);color:var(--muted);font-weight:400}
+.new{width:100%;margin:18px 0 14px;padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.runs-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 8px}
+.run-item{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 8px;border-radius:8px}
+.run-item:hover,.run-item.on{background:var(--bg)}
+.run-item b{font-weight:500;display:flex;align-items:center;gap:8px}
+.run-item span{font-size:12px;color:var(--muted);padding-left:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.running,.dot.queued{background:var(--info);animation:pulse 1.4s infinite}
+.dot.done{background:var(--ok)} .dot.error,.dot.interrupted{background:var(--bad)} .dot.cancelled,.dot.budget{background:var(--warn)}
+@keyframes pulse{50%{opacity:.35}}
+main{padding:28px 36px 60px;max-width:1240px;width:100%}
+h1{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:18px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:11px}
+.card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.req{color:var(--bad);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+label{display:block;font-size:13px;font-weight:500;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rep{display:grid;gap:8px;grid-template-columns:1.1fr 2fr 1.6fr 32px;margin-bottom:8px}
+.rep.ch{grid-template-columns:1.3fr 1.3fr .7fr .8fr 32px}
+.x{border:1px solid var(--line);background:none;border-radius:8px;color:var(--muted)}
+.add{border:1px dashed var(--line);background:none;color:var(--muted);border-radius:8px;padding:7px 12px;font-size:13px}
+.flagged{outline:2px solid var(--bad);outline-offset:2px;border-radius:10px}
+.side{position:sticky;top:20px}
+.btn{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;margin-top:10px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.issue{display:flex;gap:10px;padding:9px 11px;border-radius:8px;font-size:13px;margin-bottom:7px}
+.issue.block{background:var(--bad-soft);color:var(--bad)} .issue.warn{background:var(--warn-soft);color:var(--warn)}
+.issue.ok{background:var(--ok-soft);color:var(--ok)}
+.issue i{font-style:normal;font-weight:700}
+pre.cal{font:11px/1.5 var(--mono);white-space:pre;overflow-x:auto;background:var(--bg);border-radius:8px;padding:10px;margin:8px 0 0;color:var(--ink)}
+.budget{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
+.budget input{width:90px}
+.small{font-size:12px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:500}
+#bm{min-height:320px;font:13px/1.5 var(--mono)}
+/* run view */
+.runhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.meta{display:flex;gap:18px;color:var(--muted);font-size:13px;align-items:center;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin:0 0 22px;counter-reset:s}
+.step{position:relative;text-align:center;font-size:12px;color:var(--muted);padding-top:30px}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:11px;z-index:1;line-height:20px}
+.step:after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--line)}
+.step:first-child:after{display:none}
+.step.done{color:var(--ink)} .step.done:before{background:var(--ok);border-color:var(--ok);color:#fff;content:"✓"} .step.done:after{background:var(--ok)}
+.step.cur{color:var(--ink);font-weight:600} .step.cur:before{border-color:var(--info);color:var(--info);animation:pulse 1.4s infinite}
+.outcome{border-radius:var(--r);padding:22px 24px;margin-bottom:18px;border:1px solid var(--line)}
+.outcome.developed{background:var(--ok-soft)} .outcome.blocked{background:var(--warn-soft)}
+.outcome.no_survivor,.outcome.killed{background:var(--info-soft)} .outcome.error{background:var(--bad-soft)}
+.outcome .k{font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--muted)}
+.outcome h3{font-family:var(--serif);font-size:24px;font-weight:600;margin:4px 0 10px;letter-spacing:-.01em}
+.outcome .line{font-family:"IBM Plex Sans Arabic",var(--serif);font-size:28px;margin:10px 0;line-height:1.4}
+.outcome ul{margin:8px 0 0;padding-left:18px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:0}
+.tab{border:0;background:none;padding:9px 13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px}
+.tab.on{color:var(--ink);border-color:var(--accent);font-weight:600}
+.tab.feat{color:var(--accent)}
+.doc{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);padding:24px 28px;min-height:300px;overflow:auto}
+.doc h1{font-size:26px} .doc h2{font-family:var(--serif);font-size:20px;margin:26px 0 8px} .doc h3{font-size:16px;margin:20px 0 6px}
+.doc table{border-collapse:collapse;width:100%;font-size:13.5px;margin:12px 0;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:start}
+.doc th{background:var(--bg);font-weight:600}
+.doc code{font:12.5px var(--mono);background:var(--bg);padding:1px 5px;border-radius:4px}
+.doc pre{background:var(--bg);padding:12px;border-radius:8px;overflow:auto} .doc pre code{background:none;padding:0}
+.doc blockquote{border-left:3px solid var(--accent);margin:12px 0;padding:2px 14px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:60px 20px}
+.feed{max-height:70vh;overflow:auto;font-size:13px}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ev time{color:var(--muted);font:11px var(--mono);padding-top:2px}
+.ev .tg{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-right:6px}
+.tg.agent{color:var(--accent)} .tg.file{color:var(--ok)} .tg.search{color:var(--info)} .tg.error{color:var(--bad)} .tg.say,.tg.status,.tg.tool{color:var(--muted)}
+.ev p{margin:0;word-break:break-word}
+.banner{padding:10px 14px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px;margin-bottom:18px}
+.hide{display:none!important}
+@media (max-width:980px){.app{grid-template-columns:minmax(0,1fr)} aside{position:static;height:auto} .grid{grid-template-columns:minmax(0,1fr)} .side{position:static} main{padding:20px 16px} .row{grid-template-columns:1fr 1fr} .steps{grid-template-columns:repeat(4,1fr);row-gap:14px} .step:after{display:none}}
+@media (max-width:560px){.row,.row2{grid-template-columns:1fr} .rep,.rep.ch{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">Ad Director<small>Brief in. Idea, script, shots out.</small></div>
+  <button class="new" onclick="showNew()">+ New brief</button>
+  <div class="runs-h">Runs</div>
+  <div id="runs"></div>
+</aside>
+
+<main>
+<!-- ============ NEW BRIEF ============ -->
+<section id="v-new">
+  <h1>New brief</h1>
+  <p class="sub">The agent refuses bad briefs. Fill the three red fields properly and it has a chance; leave them thin and it will tell you so — after you've paid for the run. Check first.</p>
+  <div id="liveBanner" class="banner hide"></div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2><span class="n">1</span>Client & timing</h2>
+        <div class="row">
+          <div><label>Client / brand</label><input id="client" placeholder="Wafra"></div>
+          <div><label>Market</label><select id="market"><option>EG</option><option>SA</option><option>AE</option><option>MENA</option><option>UK</option><option>US</option><option>GLOBAL</option></select></div>
+          <div><label>Language</label><select id="language"><option value="egyptian">Egyptian Arabic</option><option value="saudi">Saudi Arabic</option><option value="msa">MSA</option><option value="british">British English</option><option value="american">American English</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>Air date</label><input id="air_date" type="date"></div>
+          <div><label>Category</label><input id="category" placeholder="Savings fintech"></div>
+          <div><label>Role of comms</label><select id="role_of_comms"><option value="">—</option><option>acquire</option><option>retain</option><option>reframe</option><option>launch</option><option>defend</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label>Budget band</label><select id="budget_band"><option value="">—</option><option>micro</option><option>low</option><option selected>mid</option><option>high</option><option>unconstrained</option></select></div>
+          <div><label>Primary success metric</label><input id="primary_metric" placeholder="New savings accounts opened, 25–40"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>The brief, as it arrived</h2>
+        <p class="hint">Paste the email or deck text unedited. The parse pass reads it alongside the fields below.</p>
+        <textarea id="raw_brief" style="min-height:150px" placeholder="Hi — we need a Ramadan campaign for our savings product…"></textarea>
+      </div>
+
+      <div class="card" id="f-business_problem">
+        <h2><span class="n">3</span>Business problem <span class="req">blocking</span></h2>
+        <p class="hint">What is going wrong commercially, and what happens if it isn't fixed. "Raise awareness" is an objective, not a problem.</p>
+        <textarea id="business_problem" placeholder="Deposits from 25–35s fell 18% YoY while account openings held — they open, fund once, and leave the money with…"></textarea>
+      </div>
+
+      <div class="card" id="f-distinctive_assets">
+        <h2><span class="n">4</span>Distinctive assets <span class="req">blocking</span></h2>
+        <p class="hint">One per line. What's recognisably theirs beyond logo and colour — a character, sound, phrase, format, recurring device.</p>
+        <textarea id="distinctive_assets" placeholder="Three-note sonic logo&#10;The 'piggy-bank uncle' character from 2023&#10;Tagline «خليها تكبر»"></textarea>
+      </div>
+
+      <div class="card" id="f-competitor_features">
+        <h2><span class="n">5</span>Competitor features, with sources <span class="req">blocking</span></h2>
+        <p class="hint">What rivals publish — fees, minimums, guarantees. A link or document for each. This is what killed the smoke test.</p>
+        <div id="comps"></div>
+        <button class="add" onclick="addComp()">+ Competitor</button>
+      </div>
+
+      <div class="card" id="f-channels">
+        <h2><span class="n">6</span>Channels</h2>
+        <p class="hint">Decided before generation. An idea made channel-agnostic and cut down loses what made it good.</p>
+        <div id="chans"></div>
+        <button class="add" onclick="addChan()">+ Channel</button>
+        <label>Mandatories</label>
+        <textarea id="mandatories" style="min-height:60px" placeholder="Logo animation in final 3s; CBE disclaimer…"></textarea>
+      </div>
+
+      <div class="card">
+        <details id="bmWrap">
+          <summary>Brand memory <span class="small" id="bmState"></span></summary>
+          <p class="hint" style="margin-top:10px">Saved to <code>brand-memory/&lt;client&gt;.md</code>. Every pass reads it; the rejection log compounds across runs.</p>
+          <textarea id="bm"></textarea>
+        </details>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Pre-flight</h2>
+        <p class="hint">Same rules the parse pass enforces. Free.</p>
+        <div id="issues"><div class="small">Not checked yet.</div></div>
+        <pre class="cal hide" id="cal"></pre>
+        <button class="btn" onclick="doCheck()">Check brief</button>
+        <div class="budget">Spend cap $<input id="budget" type="number" min="5" step="5"> <span>· ~30–45 min</span></div>
+        <button class="btn primary" id="runBtn" onclick="startRun(false)">Run pipeline</button>
+        <button class="btn" onclick="startRun(true)">Demo run (replays smoke test, free)</button>
+        <p class="small" style="margin-top:12px"><a href="#" onclick="loadExample();return false">Load the example brief</a> · it is deliberately bad, and the agent should block it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RUN ============ -->
+<section id="v-run" class="hide">
+  <div class="runhead">
+    <div>
+      <div class="small" id="r-id"></div>
+      <h1 id="r-title"></h1>
+      <div class="meta"><span class="pill" id="r-status"></span><span>Elapsed <b id="r-elapsed">–</b></span><span>Cost <b id="r-cost">–</b></span><span id="r-cap"></span></div>
+    </div>
+    <div><button class="btn hide" id="cancelBtn" style="width:auto;padding:9px 16px" onclick="cancelRun()">Stop run</button></div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div id="outcome"></div>
+  <div class="grid">
+    <div>
+      <div class="tabs" id="tabs"></div>
+      <div class="doc" id="doc"><div class="empty">Files appear here as each pass writes them.</div></div>
+    </div>
+    <div class="side">
+      <div class="card"><h2>Activity</h2><div class="feed" id="feed"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const api=async(p,o={})=>{const r=await fetch(p,{headers:{'Content-Type':'application/json'},...o});
+  if(!r.ok){let d;try{d=(await r.json()).detail}catch{d=r.statusText}throw new Error(d)}
+  return (r.headers.get('content-type')||'').includes('json')?r.json():r.text()};
+let CFG={}, cur=null, evCount=0, timer=null, activeTab=null, fileCache={};
+const OUTCOME={developed:"Developed",blocked:"Your brief is the problem",no_survivor:"Nothing cleared the bar",killed:"Killed by the adversary",error:"Error"};
+const TABS=[["06-script.md","Script",1],["07-shotlist.md","Shot list",1],["08-boards.md","Boards",1],["05-idea.md","Idea"],["00-blocked.md","Questions for client",1],["00-notes.md","Notes"],["05-adversary.md","Adversary"],["04-scorecard.md","Scorecard"],["02-insights.md","Insights"],["03-candidates.md","Candidates"],["01-brief.json","Parsed brief"]];
+
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function md(s){return DOMPurify.sanitize(marked.parse(s,{gfm:true}))}
+
+/* ---------- repeaters ---------- */
+function addComp(c={}){const d=document.createElement('div');d.className='rep';
+  d.innerHTML=`<input placeholder="Competitor" value="${esc(c.competitor)}"><input placeholder="Published features (fees, minimums, guarantees)" value="${esc(c.features)}"><input placeholder="Source URL / document" value="${esc(c.source)}"><button class="x" title="Remove">×</button>`;
+  d.querySelector('.x').onclick=()=>d.remove();$('comps').append(d)}
+function addChan(c={}){const d=document.createElement('div');d.className='rep ch';
+  d.innerHTML=`<input placeholder="Platform (TV, TikTok…)" value="${esc(c.platform)}"><input placeholder="Format" value="${esc(c.format)}"><input type="number" placeholder="Secs" value="${c.duration??30}"><input placeholder="Aspect" value="${esc(c.aspect)}"><button class="x">×</button>`;
+  d.querySelector('.x').onclick=()=>d.remove();$('chans').append(d)}
+
+function collect(){
+  const v=id=>$(id).value.trim();
+  return {client:v('client')||'Untitled',market:v('market'),language:v('language'),air_date:v('air_date'),category:v('category'),
+    role_of_comms:v('role_of_comms'),budget_band:v('budget_band'),primary_metric:v('primary_metric'),raw_brief:$('raw_brief').value,
+    business_problem:v('business_problem'),distinctive_assets:$('distinctive_assets').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    competitors:[...$('comps').children].map(r=>{const i=r.querySelectorAll('input');return{competitor:i[0].value,features:i[1].value,source:i[2].value}}),
+    channels:[...$('chans').children].map(r=>{const i=r.querySelectorAll('input');return{platform:i[0].value,format:i[1].value,duration:+i[2].value||0,aspect:i[3].value}}),
+    mandatories:$('mandatories').value,brand_memory:$('bmWrap').dataset.dirty?$('bm').value:null,budget_usd:+$('budget').value||null}
+}
+
+async function doCheck(){
+  const r=await api('/api/check',{method:'POST',body:JSON.stringify(collect())});
+  document.querySelectorAll('.flagged').forEach(e=>e.classList.remove('flagged'));
+  const blocks=r.issues.filter(i=>i.level==='block');
+  $('issues').innerHTML=r.issues.length?r.issues.map(i=>`<div class="issue ${i.level}"><i>${i.level==='block'?'✕':'!'}</i><span>${esc(i.text)}</span></div>`).join('')
+    :`<div class="issue ok"><i>✓</i><span>Blocking fields look filled. The agent will still judge whether they're true.</span></div>`;
+  r.issues.forEach(i=>{const f=$('f-'+i.field); if(f&&i.level==='block')f.classList.add('flagged')});
+  $('cal').classList.toggle('hide',!r.calendar);$('cal').textContent=r.calendar;
+  return blocks.length;
+}
+
+async function startRun(demo){
+  if(!demo){const n=await doCheck();
+    if(n&&!confirm(`${n} blocking issue(s). The agent will most likely stop at parse and send back questions — a cheap run, but still a run. Go anyway?`))return}
+  try{const r=await api('/api/runs',{method:'POST',body:JSON.stringify({...collect(),demo})});await loadRuns();openRun(r.id)}
+  catch(e){alert(e.message)}
+}
+
+async function loadExample(){const e=await api('/api/example');
+  for(const k of['client','market','language','air_date','category','budget_band'])$(k).value=e[k]||'';
+  $('raw_brief').value=e.raw_brief;$('business_problem').value='';$('distinctive_assets').value='Brand colour green\nLogo animation';
+  $('comps').innerHTML='';addComp();$('chans').innerHTML='';addChan({platform:'TV',format:'Film',duration:30,aspect:'16:9'});addChan({platform:'Social',format:'Cutdown',duration:15,aspect:'9:16'});
+  loadBM();doCheck()}
+
+async function loadBM(){const c=$('client').value.trim();if(!c)return;
+  const list=await api('/api/brand-memory');const slug=c.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const exists=list.some(b=>b.slug===slug);$('bm').value=await api('/api/brand-memory/'+encodeURIComponent(slug));
+  delete $('bmWrap').dataset.dirty;$('bmState').textContent=exists?`· brand-memory/${slug}.md exists`:'· none yet — edit to create one'}
+
+/* ---------- runs ---------- */
+async function loadRuns(){const rs=await api('/api/runs');
+  $('runs').innerHTML=rs.length?rs.map(r=>`<button class="run-item ${cur===r.id?'on':''}" onclick="openRun('${r.id}')"><b><i class="dot ${r.status}"></i>${esc(r.client)}${r.demo?' <span class="small">demo</span>':''}</b><span>${new Date(r.created*1000).toLocaleString([], {dateStyle:'short',timeStyle:'short'})} · ${esc(OUTCOME[r.outcome]||r.status)}</span></button>`).join('')
+  :'<div class="small" style="padding:8px">No runs yet.</div>'}
+
+function showNew(){cur=null;clearInterval(timer);$('v-run').classList.add('hide');$('v-new').classList.remove('hide');loadRuns()}
+
+async function openRun(id){cur=id;evCount=0;activeTab=null;fileCache={};$('feed').innerHTML='';$('outcome').innerHTML='';
+  $('v-new').classList.add('hide');$('v-run').classList.remove('hide');clearInterval(timer);await poll();timer=setInterval(poll,2000);loadRuns()}
+
+function fmtDur(s){s=Math.max(0,Math.round(s));const m=Math.floor(s/60);return m?`${m}m ${s%60}s`:`${s}s`}
+
+async function poll(){if(!cur)return;const id=cur;const r=await api(`/api/runs/${id}?since=${evCount}`);if(id!==cur)return;
+  const m=r.meta, live=['running','queued'].includes(m.status);
+  $('r-id').textContent=m.id+(m.demo?' · demo':'');$('r-title').textContent=`${m.client} · ${m.market}${m.air_date?' · airs '+m.air_date:''}`;
+  $('r-status').innerHTML=`<i class="dot ${m.status}"></i>${esc(m.status)}`;
+  $('r-elapsed').textContent=m.started?fmtDur((m.finished||Date.now()/1000)-m.started):'–';
+  $('r-cost').textContent=m.cost_usd!=null?'$'+m.cost_usd.toFixed(2):(live?'counting…':'–');
+  $('r-cap').textContent=m.demo?'':`cap $${m.budget_usd}`;
+  $('cancelBtn').classList.toggle('hide',!live);
+  // steps
+  const lastReached=r.passes.map(p=>p.reached).lastIndexOf(true);
+  $('steps').innerHTML=r.passes.map((p,i)=>`<div class="step ${p.reached&&(i<lastReached||!live)?'done':''} ${live&&i===lastReached?'cur':''}">${p.label}</div>`).join('');
+  // outcome
+  const s=r.summary;
+  if(s){$('outcome').innerHTML=`<div class="outcome ${esc(s.outcome)}"><div class="k">${esc(OUTCOME[s.outcome]||s.outcome)}${s.lead_time&&s.lead_time!=='OK'?' · lead time '+esc(s.lead_time):''}</div>
+      <h3>${esc(s.headline)}</h3>${s.line?`<div class="line" dir="auto">${esc(s.line)}</div>`:''}${s.idea?`<p dir="auto">${esc(s.idea)}</p>`:''}
+      ${s.next_step?`<p><b>Next:</b> ${esc(s.next_step)}</p>`:''}${(s.open_items||[]).length?`<b>Open items</b><ul>${s.open_items.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}
+  else if(['error','interrupted','cancelled','budget'].includes(m.status)){
+    const msg={error:'The run failed: '+(m.error||m.result_text||'see server logs'),interrupted:'The server restarted while this ran. Files written so far are below.',cancelled:'Stopped. Files written so far are below.',budget:`Hit the $${m.budget_usd} spend cap before finishing. Files written so far are below.`}[m.status];
+    $('outcome').innerHTML=`<div class="outcome error"><div class="k">${esc(m.status)}</div><h3>${esc(msg)}</h3></div>`}
+  else if(m.issues?.some(i=>i.level==='block')&&live)$('outcome').innerHTML=`<div class="banner">Pre-flight flagged blocking issues — expect the agent to stop at parse with questions for the client.</div>`;
+  // tabs
+  const have=new Set(r.files);const tabs=TABS.filter(t=>have.has(t[0]));
+  for(const f of r.files)if(!TABS.some(t=>t[0]===f)&&/\.(md|json)$/.test(f)&&f!=='99-summary.json')tabs.push([f,f.replace(/\.(md|json)$/,'')]);
+  if(!activeTab||!have.has(activeTab))activeTab=tabs[0]?.[0]||null;
+  $('tabs').innerHTML=tabs.map(t=>`<button class="tab ${t[2]?'feat':''} ${t[0]===activeTab?'on':''}" onclick="showFile('${t[0]}')">${esc(t[1])}</button>`).join('');
+  if(activeTab&&(live||!fileCache[activeTab]))showFile(activeTab,true);
+  if(!tabs.length)$('doc').innerHTML='<div class="empty">Files appear here as each pass writes them.</div>';
+  // feed
+  for(const e of r.events){const d=document.createElement('div');d.className='ev';
+    d.innerHTML=`<time>${new Date(e.t*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</time><p><span class="tg ${e.kind}">${e.kind}</span>${esc(e.text)}</p>`;$('feed').prepend(d)}
+  evCount=r.event_count;
+  if(!live){clearInterval(timer);loadRuns()}
+}
+
+async function showFile(name,quiet){activeTab=name;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.getAttribute('onclick').includes(`'${name}'`)));
+  const txt=await api(`/api/runs/${cur}/files/${encodeURIComponent(name)}`);
+  if(quiet&&fileCache[name]===txt)return;fileCache[name]=txt;
+  $('doc').innerHTML=name.endsWith('.json')?`<pre><code>${esc(txt)}</code></pre>`:md(txt);
+  $('doc').querySelectorAll('p,li,td,th,h1,h2,h3,blockquote').forEach(e=>e.setAttribute('dir','auto'))}
+
+async function cancelRun(){if(confirm('Stop this run? Spend so far is not refunded.')){await api(`/api/runs/${cur}/cancel`,{method:'POST'});poll()}}
+
+(async()=>{CFG=await api('/api/config');$('budget').value=CFG.default_budget;
+  if(!CFG.live){$('liveBanner').classList.remove('hide');$('liveBanner').textContent='No ANTHROPIC_API_KEY on the server — live runs are disabled. Demo runs still work.';$('runBtn').disabled=true}
+  addComp();addChan({platform:'TV',format:'Film',duration:30,aspect:'16:9'});
+  $('client').addEventListener('change',loadBM);$('bm').addEventListener('input',()=>$('bmWrap').dataset.dirty=1);
+  await loadRuns();const rs=await api('/api/runs');const running=rs.find(r=>r.status==='running');if(running)openRun(running.id)})();
+</script>
+</body>
+</html>

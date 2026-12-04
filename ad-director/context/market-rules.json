@@ -1,0 +1,86 @@
+{
+  "_note": "Loaded by parse and critic. Cultural safety requires a perfect score; uncertain is a reject. These are working heuristics for creative development, not legal advice - claims-heavy or regulated work goes to counsel in-market.",
+  "EG": {
+    "name": "Egypt",
+    "language_required": "Arabic (Egyptian dialect for mass, MSA for institutional)",
+    "hard_no": [
+      "Political content or commentary of any kind from a commercial brand",
+      "Religious imagery used commercially or for humour",
+      "Depiction of alcohol, gambling, pork",
+      "Content mocking the armed forces, police or state institutions",
+      "Comparative advertising naming a competitor"
+    ],
+    "handle_with_care": [
+      "Class signalling - a wide socioeconomic range means tone must not read as elite or condescending",
+      "Sectarian references (Muslim/Copt) in casting or setting",
+      "Depictions of poverty that read as pity",
+      "Romantic physical contact",
+      "National dates - participation is expected but politically sensitive"
+    ],
+    "regulator": "Consumer Protection Agency (claims substantiation), Supreme Council for Media Regulation",
+    "notes": "Film and TV references are the shared cultural vocabulary; quoting a well-known film line is high-reward. Humour tolerance is very high. Egyptian work travels regionally because of film and TV reach - the reverse is not true."
+  },
+  "SA": {
+    "name": "Saudi Arabia",
+    "language_required": "Arabic. Najdi carries prestige, Hijazi reads softer and more cosmopolitan, MSA for institutional and national.",
+    "hard_no": [
+      "Alcohol, gambling, pork, non-halal food",
+      "Religious imagery or Quranic text used commercially",
+      "Content contradicting or commenting on the leadership or state",
+      "Depictions of unmarried men and women in intimate proximity",
+      "Comparative advertising naming a competitor"
+    ],
+    "handle_with_care": [
+      "Gender portrayal - norms are changing fast; last year's assumptions may be wrong in either direction",
+      "Music, which is now broadly acceptable but still varies by brand and audience",
+      "Regional dialect choice - Najdi reads differently in Jeddah",
+      "National pride moments are expected but extremely crowded"
+    ],
+    "regulator": "GAMR / General Authority for Media Regulation; GEA for entertainment context",
+    "notes": "Formality register sits higher than Egypt. Egyptian humour translated into Saudi copy reads flippant. Write from Saudi insight, do not port."
+  },
+  "AE": {
+    "name": "United Arab Emirates",
+    "language_required": "Arabic and English both common; audience is highly multinational",
+    "hard_no": [
+      "Content critical of the leadership or the state",
+      "Religious imagery used commercially",
+      "Explicit content, gambling promotion"
+    ],
+    "handle_with_care": [
+      "Most permissive in the region but still regulated",
+      "Expat vs Emirati framing - casting signals who the ad thinks it is for"
+    ],
+    "regulator": "National Media Council content standards",
+    "notes": "A regional hub audience: work made here is often seen across MENA. Default to pan-regional legibility."
+  },
+  "UK": {
+    "name": "United Kingdom",
+    "language_required": "British English",
+    "hard_no": [
+      "Misleading claims without substantiation held before airing",
+      "HFSS food advertising to children",
+      "Harmful gender stereotypes (CAP rule)"
+    ],
+    "handle_with_care": [
+      "Understatement is rewarded; plainly stating a benefit can read as naive",
+      "Self-deprecation and the withheld punchline are the native register"
+    ],
+    "regulator": "ASA / CAP Code - all rulings are public and worth reading",
+    "notes": "The CAP Code is the clearest free published standard on claims anywhere; useful as a default even outside the UK."
+  },
+  "US": {
+    "name": "United States",
+    "language_required": "American English",
+    "hard_no": [
+      "Unsubstantiated claims - FTC requires substantiation held in advance",
+      "Undisclosed endorsements or influencer relationships"
+    ],
+    "handle_with_care": [
+      "Competitor challenges via NAD are common and public",
+      "State-level privacy law affects targeting and data claims"
+    ],
+    "regulator": "FTC; NAD (BBB National Programs) for competitor challenges",
+    "notes": "Directness and explicit benefit outperform. The understated British line under-performs in US media."
+  }
+}
