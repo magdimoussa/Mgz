@@ -182,10 +182,19 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
+def auth_mode() -> str | None:
+    """API key if set; otherwise the local Claude Code sign-in (fine on your own machine)."""
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
+        return "api_key"
+    if os.environ.get("AD_DIRECTOR_USE_CLAUDE_LOGIN") == "1":
+        return "claude_login"
+    return None
+
+
 @app.get("/api/config")
 def config():
     return {"auth": bool(PASSWORD), "default_budget": DEFAULT_BUDGET, "model": DEFAULT_MODEL,
-            "live": bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")),
+            "live": auth_mode() is not None, "auth_mode": auth_mode(),
             "passes": [{"key": k, "label": l} for k, l, _ in runner.PASSES]}
 
 
@@ -220,7 +229,7 @@ async def create_run(b: BriefIn):
     if len(active) >= MAX_CONCURRENT:
         raise HTTPException(429, f"{len(active)} runs already in progress. Wait for one to finish.")
     if not b.demo and not config()["live"]:
-        raise HTTPException(400, "No ANTHROPIC_API_KEY on the server. Use demo mode, or set the key and restart.")
+        raise HTTPException(400, "No credentials: set ANTHROPIC_API_KEY, or on your own machine start with ./run-local.sh (uses your Claude Code login).")
 
     slug = slugify(b.client)
     run_id = f"{slug}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"

@@ -354,7 +354,7 @@ async function showFile(name,quiet){activeTab=name;
 async function cancelRun(){if(confirm('Stop this run? Spend so far is not refunded.')){await api(`/api/runs/${cur}/cancel`,{method:'POST'});poll()}}
 
 (async()=>{CFG=await api('/api/config');$('budget').value=CFG.default_budget;
-  if(!CFG.live){$('liveBanner').classList.remove('hide');$('liveBanner').textContent='No ANTHROPIC_API_KEY on the server — live runs are disabled. Demo runs still work.';$('runBtn').disabled=true}
+  if(!CFG.live){$('liveBanner').classList.remove('hide');$('liveBanner').textContent='No credentials on the server — live runs are disabled. Demo runs still work. Set ANTHROPIC_API_KEY, or start with ./run-local.sh to use your Claude Code login.';$('runBtn').disabled=true}
   addComp();addChan({platform:'TV',format:'Film',duration:30,aspect:'16:9'});
   $('client').addEventListener('change',loadBM);$('bm').addEventListener('input',()=>$('bmWrap').dataset.dirty=1);
   await loadRuns();const rs=await api('/api/runs');const running=rs.find(r=>r.status==='running');if(running)openRun(running.id)})();

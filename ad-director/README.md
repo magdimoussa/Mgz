@@ -78,6 +78,16 @@ Not yet proven: whether the ideas are any good. See the test protocol in `START-
 
 ## Web app
 
+**Run it locally (Mac / Linux):**
+
+```bash
+./run-local.sh
+```
+
+First run creates `.venv` and installs everything, then opens http://localhost:8000. Live runs
+use `ANTHROPIC_API_KEY` if it is set, otherwise your Claude Code login. It listens on
+localhost only.
+
 A brief-intake screen and live run viewer in `app/`. It runs the same `/make-ad` pipeline
 through the Claude Agent SDK — same `CLAUDE.md`, skill and subagents — unattended.
 
